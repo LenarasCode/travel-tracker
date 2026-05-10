@@ -7,15 +7,19 @@ import 'package:image_picker/image_picker.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:provider/provider.dart';
 import 'package:travel_tracker/models/place_draft.dart';
+import 'package:travel_tracker/models/place_form_prefill.dart';
 import 'package:travel_tracker/providers/place_list_provider.dart';
 import 'package:travel_tracker/repositories/place_repository.dart';
 import 'package:travel_tracker/widgets/map_location_sheet.dart';
 
 class PlaceFormScreen extends StatefulWidget {
-  const PlaceFormScreen({super.key, this.placeId});
+  const PlaceFormScreen({super.key, this.placeId, this.prefill});
 
   /// Если задан — режим редактирования.
   final String? placeId;
+
+  /// Предзаполнение с экрана путеводителя СНГ.
+  final PlaceFormPrefill? prefill;
 
   @override
   State<PlaceFormScreen> createState() => _PlaceFormScreenState();
@@ -48,8 +52,18 @@ class _PlaceFormScreenState extends State<PlaceFormScreen> {
     if (_isEdit) {
       WidgetsBinding.instance.addPostFrameCallback((_) => _loadPlace());
     } else {
-      _latCtrl.text = '55.755800';
-      _lngCtrl.text = '37.617300';
+      final p = widget.prefill;
+      if (p != null) {
+        if (p.title != null) _titleCtrl.text = p.title!;
+        if (p.notes != null) _notesCtrl.text = p.notes!;
+        if (p.latitude != null) _latCtrl.text = p.latitude!.toStringAsFixed(6);
+        if (p.longitude != null) _lngCtrl.text = p.longitude!.toStringAsFixed(6);
+        _visited = !p.asPlanned;
+        if (p.suggestedPlannedDate != null) _plannedDate = p.suggestedPlannedDate!;
+      } else {
+        _latCtrl.text = '55.755800';
+        _lngCtrl.text = '37.617300';
+      }
     }
   }
 
@@ -110,7 +124,7 @@ class _PlaceFormScreenState extends State<PlaceFormScreen> {
 
   String? _notesValidator(String? v) {
     final t = (v ?? '').trim();
-    if (t.length > 800) return 'Не более 800 символов';
+    if (t.length > 4000) return 'Не более 4000 символов';
     return null;
   }
 
@@ -292,11 +306,19 @@ class _PlaceFormScreenState extends State<PlaceFormScreen> {
               child: ListView(
                 padding: const EdgeInsets.fromLTRB(16, 16, 16, 120),
                 children: [
+                  Text(
+                    'Основное',
+                    style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                          fontWeight: FontWeight.w800,
+                          color: scheme.primary,
+                        ),
+                  ),
+                  const SizedBox(height: 10),
                   TextFormField(
                     controller: _titleCtrl,
                     decoration: const InputDecoration(
-                      labelText: 'Название',
-                      hintText: 'Например: Прага, Старый город',
+                      labelText: 'Город или место',
+                      hintText: 'Например: Лиссабон, Алфама',
                     ),
                     textCapitalization: TextCapitalization.sentences,
                     validator: _titleValidator,
@@ -305,18 +327,18 @@ class _PlaceFormScreenState extends State<PlaceFormScreen> {
                   TextFormField(
                     controller: _notesCtrl,
                     decoration: const InputDecoration(
-                      labelText: 'Заметки',
-                      hintText: 'Впечатления, советы, ссылки…',
+                      labelText: 'Описание и впечатления',
+                      hintText: 'Атмосфера города, что посмотреть, где поужинать…',
                       alignLabelWithHint: true,
                     ),
-                    maxLines: 4,
+                    maxLines: 5,
                     validator: _notesValidator,
                   ),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: 20),
                   SwitchListTile(
                     contentPadding: EdgeInsets.zero,
                     title: const Text('Уже посетил(а)'),
-                    subtitle: Text(_visited ? 'Дата визита' : 'Запланированная дата'),
+                    subtitle: Text(_visited ? 'Дата визита' : 'Планируемая дата поездки'),
                     value: _visited,
                     onChanged: (v) => setState(() => _visited = v),
                   ),
@@ -332,8 +354,20 @@ class _PlaceFormScreenState extends State<PlaceFormScreen> {
                       ),
                     ),
                   ),
+                  const SizedBox(height: 12),
+                  Text(
+                    'Где на карте',
+                    style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                          fontWeight: FontWeight.w800,
+                          color: scheme.primary,
+                        ),
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    'Точка на карте для отображения маршрута',
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
+                  ),
                   const SizedBox(height: 8),
-                  Text('Координаты', style: Theme.of(context).textTheme.titleSmall),
                   const SizedBox(height: 8),
                   Row(
                     children: [
@@ -378,8 +412,20 @@ class _PlaceFormScreenState extends State<PlaceFormScreen> {
                       ),
                     ],
                   ),
-                  const SizedBox(height: 16),
-                  Text('Превью', style: Theme.of(context).textTheme.titleSmall),
+                  const SizedBox(height: 18),
+                  Text(
+                    'Фото места',
+                    style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                          fontWeight: FontWeight.w800,
+                          color: scheme.primary,
+                        ),
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    'Снимок улицы, достопримечательности или вашего маршрута',
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
+                  ),
+                  const SizedBox(height: 8),
                   const SizedBox(height: 8),
                   ClipRRect(
                     borderRadius: BorderRadius.circular(16),

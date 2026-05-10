@@ -9,6 +9,19 @@ Flutter-приложение для учёта **посещённых** и **з�
 - **Состояние:** `provider` (`PlaceListProvider`)  
 - **Бэкенд:** Supabase (Postgres + Auth + Storage)  
 - **Локально:** `shared_preferences` для сохранения фильтра списка  
+- **Путеводитель СНГ:** `assets/data/cis_catalog.json` — фото из папки **`assets/images/`** (`image_1.jpg` … `image_10.jpg`, см. `assets/images/README.txt`); при необходимости поддерживаются и URL из интернета в том же поле.  
+
+Шпаргалка для защиты: **`docs/defense_ru.md`** (эмулятор на диск D:, тезисы слайдов, устные ответы).  
+
+## Эмулятор Android (окно «как телефон» на ПК)
+
+1. Установите [Android Studio](https://developer.android.com/studio) (через установщик или `winget install Google.AndroidStudio`).  
+2. Первый запуск: **More Actions → SDK Manager** — установите **Android SDK** (API 33+).  
+3. **Device Manager** → **Create Device** → например *Pixel 7* + *Google APIs* образ.  
+4. В терминале: `flutter doctor --android-licenses` (примите лицензии).  
+5. Запустите эмулятор и выполните `flutter devices` — выберите устройство и `flutter run`.  
+
+Пока нет SDK, можно: `flutter run -d windows` (десктоп, не сенсорный макет).
 
 ## Настройка Supabase
 
@@ -29,7 +42,7 @@ flutter run
 ## Структура (`lib/`)
 
 - `models/` — сущности и черновик формы  
-- `services/` — `AuthService` (анонимный вход)  
+- `services/` — `AuthService`, `CisCatalogRepository` (каталог СНГ)  
 - `repositories/` — `PlaceRepository` (таблица + Storage)  
 - `providers/` — список мест и фильтр  
 - `router/` — `GoRouter`  

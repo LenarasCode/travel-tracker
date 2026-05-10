@@ -1,8 +1,3 @@
--- Travel Tracker: выполните в Supabase SQL Editor (одним скриптом).
--- 1. Authentication → Providers → включите Anonymous sign-in.
--- 2. Storage → создайте bucket place-photos (public) или выполните блок STORAGE ниже.
-
--- Таблица мест
 create table if not exists public.places (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null references auth.users (id) on delete cascade,

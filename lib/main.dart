@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:intl/date_symbol_data_local.dart';
 import 'package:provider/provider.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:travel_tracker/providers/place_list_provider.dart';
 import 'package:travel_tracker/repositories/place_repository.dart';
+import 'package:travel_tracker/services/cis_catalog_repository.dart';
 import 'package:travel_tracker/router/app_router.dart';
 import 'package:travel_tracker/router/auth_refresh.dart';
 import 'package:travel_tracker/services/auth_service.dart';
@@ -11,6 +14,8 @@ import 'package:travel_tracker/theme/app_theme.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+
+  await initializeDateFormatting('ru');
 
   await dotenv.load(fileName: '.env');
 
@@ -37,6 +42,9 @@ Future<void> main() async {
   runApp(
     MultiProvider(
       providers: [
+        Provider<CisCatalogRepository>(
+          create: (_) => CisCatalogRepository(),
+        ),
         Provider<PlaceRepository>(
           create: (_) => PlaceRepository(Supabase.instance.client),
         ),
@@ -58,7 +66,15 @@ class TravelRootApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp.router(
       title: 'Travel Tracker',
-      theme: AppTheme.light(),
+      theme: AppTheme.dark(),
+      themeMode: ThemeMode.dark,
+      locale: const Locale('ru'),
+      supportedLocales: const [Locale('ru'), Locale('en')],
+      localizationsDelegates: const [
+        GlobalMaterialLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+      ],
       routerConfig: routerConfig,
       debugShowCheckedModeBanner: false,
     );
@@ -73,6 +89,15 @@ class TravelBootstrapError extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
+      theme: AppTheme.dark(),
+      themeMode: ThemeMode.dark,
+      locale: const Locale('ru'),
+      supportedLocales: const [Locale('ru')],
+      localizationsDelegates: const [
+        GlobalMaterialLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+      ],
       home: Scaffold(
         body: SafeArea(
           child: Padding(

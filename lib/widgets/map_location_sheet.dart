@@ -55,7 +55,8 @@ class _MapLocationSheetState extends State<MapLocationSheet> {
                   ),
                   children: [
                     TileLayer(
-                      urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+                      urlTemplate: 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}.png',
+                      subdomains: const ['a', 'b', 'c', 'd'],
                       userAgentPackageName: 'com.traveltracker.travel_tracker',
                     ),
                     MarkerLayer(
@@ -65,7 +66,7 @@ class _MapLocationSheetState extends State<MapLocationSheet> {
                           width: 48,
                           height: 48,
                           alignment: Alignment.center,
-                          child: Icon(Icons.location_pin, color: Theme.of(context).colorScheme.primary, size: 48),
+                          child: Icon(Icons.location_on_rounded, color: Theme.of(context).colorScheme.primary, size: 48),
                         ),
                       ],
                     ),

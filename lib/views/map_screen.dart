@@ -5,19 +5,23 @@ import 'package:latlong2/latlong.dart';
 import 'package:provider/provider.dart';
 import 'package:travel_tracker/providers/place_list_provider.dart';
 
+/// Карта в тёмном стиле (Carto DB), маркеры в цветах темы.
 class MapScreen extends StatelessWidget {
   const MapScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+
     return Scaffold(
+      extendBodyBehindAppBar: true,
       appBar: AppBar(
         title: const Text('Карта путешествий'),
       ),
       body: Consumer<PlaceListProvider>(
         builder: (context, provider, _) {
           if (provider.loading && provider.places.isEmpty) {
-            return const Center(child: CircularProgressIndicator());
+            return Center(child: CircularProgressIndicator(color: scheme.primary));
           }
           final places = provider.places;
           final center = places.isEmpty
@@ -31,7 +35,8 @@ class MapScreen extends StatelessWidget {
             ),
             children: [
               TileLayer(
-                urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+                urlTemplate: 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}.png',
+                subdomains: const ['a', 'b', 'c', 'd'],
                 userAgentPackageName: 'com.traveltracker.travel_tracker',
               ),
               MarkerLayer(
@@ -39,15 +44,27 @@ class MapScreen extends StatelessWidget {
                   for (final p in places)
                     Marker(
                       point: LatLng(p.latitude, p.longitude),
-                      width: 44,
-                      height: 44,
+                      width: 46,
+                      height: 46,
                       alignment: Alignment.center,
                       child: GestureDetector(
                         onTap: () => context.push('/place/${p.id}'),
-                        child: Icon(
-                          p.isVisited ? Icons.location_on : Icons.flag_circle_outlined,
-                          color: p.isVisited ? Colors.teal.shade700 : Colors.deepOrange.shade600,
-                          size: 44,
+                        child: DecoratedBox(
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            boxShadow: [
+                              BoxShadow(
+                                blurRadius: 10,
+                                spreadRadius: 1,
+                                color: Colors.black.withValues(alpha: 0.45),
+                              ),
+                            ],
+                          ),
+                          child: Icon(
+                            p.isVisited ? Icons.location_on_rounded : Icons.flag_circle_rounded,
+                            color: p.isVisited ? scheme.primary : scheme.tertiary,
+                            size: 46,
+                          ),
                         ),
                       ),
                     ),
